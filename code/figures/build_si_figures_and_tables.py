@@ -1210,6 +1210,8 @@ def build_excel_workbooks() -> None:
     n_scen = len(df_g)
 
     wb1 = openpyxl.Workbook()
+    wb1.properties.creator = "Hongdi Fu"
+    wb1.properties.lastModifiedBy = "Hongdi Fu"
     ws_readme = wb1.active
     ws_readme.title = "README"
     readme_df = pd.DataFrame([
@@ -1305,6 +1307,8 @@ def build_excel_workbooks() -> None:
     print(f"[PASS] Wrote {p_sd1}", flush=True)
 
     wb2 = openpyxl.Workbook()
+    wb2.properties.creator = "Hongdi Fu"
+    wb2.properties.lastModifiedBy = "Hongdi Fu"
     wb2.remove(wb2.active)
     fig_csvs = [
         ("Fig2_Trajectory", SRC_DIR / "Figure2_source_data.csv", "Source Data for Fig. 2 | Global 1946–2100 Economic Waste Heat Potential Trajectory"),
@@ -1314,6 +1318,7 @@ def build_excel_workbooks() -> None:
         ("Fig4a_3496_Networks", SRC_DIR / "Figure4a_networks_source_data.csv", "Source Data for Fig. 4a | Initial Cost Saving and Demand Change Across 3,496 Present Networks"),
         ("Fig4d_PTES_Storage", SRC_DIR / "Figure4d_ptes_source_data.csv", "Source Data for Fig. 4d | Seasonal Water Pit Thermal Storage Cost Curves"),
         ("Fig5_Transitions", SRC_DIR / "Figure5_source_data.csv", "Source Data for Fig. 5 | Mid-Century 2050 Energy Transitions and Sectoral Supply"),
+        ("ED_Fig1a_Facility_Bench", SRC_DIR / "Extended_Data_Fig1a_facility_validation_source_data.csv", "Source Data for Extended Data Fig. 1a | National 2025 Facility Inventory Benchmarks"),
         ("ED_Fig1bc_EU_Bench", SRC_DIR / "Extended_Data_Fig1bc_eu_validations_source_data.csv", "Source Data for Extended Data Fig. 1b,c | European Demand and Potential Benchmarks"),
         ("ED_Fig1d_MILP", SRC_DIR / "Extended_Data_Fig1d_milp_source_data.csv", "Source Data for Extended Data Fig. 1d | Exact HiGHS Mixed-Integer Selection vs Priority Queue Across Six National Systems"),
         ("ED_Fig2_Dispatch", SRC_DIR / "Extended_Data_Fig2_dispatch_and_grades_source_data.csv", "Source Data for Extended Data Fig. 2 | Monthly Waste Heat Dispatch by Upgrade Technology"),
@@ -1333,14 +1338,20 @@ def main() -> None:
     df_country = pd.read_parquet(SCEN_DIR / "all_scenarios_by_country.parquet")
 
     audits = []
-    audits.append(build_supp_fig_1())
+    try:
+        audits.append(build_supp_fig_1())
+    except FileNotFoundError as exc:
+        print(f"[SKIP] Supplementary Fig. 1 requires GADM v4.1 basemap: {exc}", flush=True)
     audits.append(build_supp_fig_2(df_glob))
     audits.append(build_supp_fig_3())
     audits.append(build_supp_fig_4(df_glob))
     audits.append(build_supp_fig_5())
     audits.append(build_supp_fig_6())
     audits.append(build_supp_fig_7())
-    audits.append(build_supp_fig_8(df_country))
+    try:
+        audits.append(build_supp_fig_8(df_country))
+    except FileNotFoundError as exc:
+        print(f"[SKIP] Supplementary Fig. 8 requires GADM v4.1 basemap: {exc}", flush=True)
 
     print("\n=== SUPPLEMENTARY FIGURES 1–8 EXPORT SUMMARY ===")
     for a in audits:

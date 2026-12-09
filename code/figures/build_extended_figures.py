@@ -455,6 +455,40 @@ def build_ed_fig_1(df_country: pd.DataFrame) -> dict:
     panel_tag(fig, 0.518, 0.495, "d")
 
     SRC_DIR.mkdir(parents=True, exist_ok=True)
+    ed1a_rows = pd.concat(
+        [
+            pd.DataFrame({
+                "sector": "combustion_power",
+                "iso3": comb["iso3"].values,
+                "official_2025_value": comb["ember_comb_twh_2025"].values,
+                "facility_inventory_2025_value": comb["ct_comb_twh_2025"].values,
+                "unit": "TWh yr-1",
+            }),
+            pd.DataFrame({
+                "sector": "nuclear_power",
+                "iso3": nuc["iso3"].values,
+                "official_2025_value": nuc["ember_nuclear_gross_twh_2025"].values,
+                "facility_inventory_2025_value": nuc["pris_nuclear_net_twh_2025"].values,
+                "unit": "TWh yr-1",
+            }),
+            pd.DataFrame({
+                "sector": "crude_steel",
+                "iso3": steel["iso3"].values,
+                "official_2025_value": steel["official_2025_mt"].values,
+                "facility_inventory_2025_value": steel["ct_2025_mt"].values,
+                "unit": "Mt yr-1",
+            }),
+            pd.DataFrame({
+                "sector": "cement",
+                "iso3": cem["iso3"].values,
+                "official_2025_value": cem["official_2025_mt"].values,
+                "facility_inventory_2025_value": cem["ct_2025_mt"].values,
+                "unit": "Mt yr-1",
+            }),
+        ],
+        ignore_index=True,
+    )
+    ed1a_rows.to_csv(SRC_DIR / "Extended_Data_Fig1a_facility_validation_source_data.csv", index=False)
     val4_milp.to_csv(SRC_DIR / "Extended_Data_Fig1d_milp_source_data.csv", index=False)
     v2_eu_export = val2_eu.merge(val3_eu, on="iso3", how="outer", suffixes=("_peta", "_manz"))
     v2_eu_export.to_csv(SRC_DIR / "Extended_Data_Fig1bc_eu_validations_source_data.csv", index=False)
@@ -927,7 +961,10 @@ def main() -> None:
     audits.append(build_ed_fig_1(df_country))
     audits.append(build_ed_fig_2(df_glob))
     audits.append(build_ed_fig_3(df_glob, df_country))
-    audits.append(build_ed_fig_4())
+    try:
+        audits.append(build_ed_fig_4())
+    except FileNotFoundError as exc:
+        print(f"[SKIP] Extended Data Fig. 4 requires GADM v4.1 basemap: {exc}", flush=True)
 
     print("\n=== EXTENDED DATA FIGURES 1–4 EXPORT SUMMARY ===")
     for a in audits:

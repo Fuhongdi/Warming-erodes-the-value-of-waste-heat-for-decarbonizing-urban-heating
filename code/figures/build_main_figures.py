@@ -1671,7 +1671,10 @@ def main() -> None:
 
     audits = []
     audits.append(build_figure_2(df_glob, df_streams))
-    audits.append(build_figure_3(df_country))
+    try:
+        audits.append(build_figure_3(df_country))
+    except FileNotFoundError as exc:
+        print(f"[SKIP] Figure 3 requires GADM v4.1 basemap: {exc}", flush=True)
     audits.append(build_figure_4())
     audits.append(build_figure_5(df_glob, df_country))
 
